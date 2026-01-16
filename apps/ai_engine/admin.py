@@ -4,6 +4,7 @@ AI Engine Admin Configuration
 """
 
 from django.contrib import admin
+from django.utils import timezone
 
 from .models import AICache
 
@@ -13,22 +14,22 @@ class AICacheAdmin(admin.ModelAdmin):
     """إدارة كاش الذكاء الاصطناعي."""
     
     list_display = [
-        'file', 'request_type', 'is_valid', 'hit_count',
-        'response_time', 'created_at', 'expires_at'
+        'file', 'request_type', 'check_validity', 'hit_count',
+        'created_at', 'expires_at'
     ]
     list_filter = ['request_type', 'created_at']
-    search_fields = ['file__title', 'request_params']
+    search_fields = ['file__title', 'request_hash']
     ordering = ['-created_at']
     
     fieldsets = (
         ('الملف والطلب', {
-            'fields': ('file', 'request_type', 'request_params')
+            'fields': ('file', 'request_type', 'request_hash', 'request_params')
         }),
         ('الاستجابة', {
-            'fields': ('response_content', 'response_time')
+            'fields': ('response_content', 'response_metadata')
         }),
         ('الإحصائيات', {
-            'fields': ('hit_count', 'is_valid')
+            'fields': ('hit_count', 'api_tokens_used', 'api_response_time')
         }),
         ('التواريخ', {
             'fields': ('created_at', 'expires_at'),
@@ -36,20 +37,19 @@ class AICacheAdmin(admin.ModelAdmin):
         }),
     )
     
-    readonly_fields = ['created_at', 'hit_count', 'response_time']
+    readonly_fields = ['created_at', 'hit_count', 'request_hash', 'api_tokens_used', 'api_response_time']
     autocomplete_fields = ['file']
     
-    actions = ['invalidate_cache', 'clear_expired']
+    actions = ['clear_expired']
     
-    def invalidate_cache(self, request, queryset):
-        """إبطال الكاش المحدد."""
-        updated = queryset.update(is_valid=False)
-        self.message_user(request, f'تم إبطال {updated} سجل كاش')
-    invalidate_cache.short_description = 'إبطال الكاش المحدد'
+    def check_validity(self, obj):
+        """التحقق من صلاحية الكاش للعرض في القائمة."""
+        return obj.is_valid()
+    check_validity.boolean = True
+    check_validity.short_description = 'صالح؟'
     
     def clear_expired(self, request, queryset):
         """حذف الكاش المنتهي الصلاحية."""
-        from django.utils import timezone
         deleted, _ = AICache.objects.filter(expires_at__lt=timezone.now()).delete()
         self.message_user(request, f'تم حذف {deleted} سجل كاش منتهي الصلاحية')
     clear_expired.short_description = 'حذف الكاش المنتهي'

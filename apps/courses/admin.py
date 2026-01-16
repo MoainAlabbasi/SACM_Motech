@@ -54,10 +54,10 @@ class CourseAdmin(admin.ModelAdmin):
 class InstructorCourseAdmin(admin.ModelAdmin):
     """إدارة تعيين المدرسين للمقررات."""
     
-    list_display = ['user', 'course', 'is_active', 'assigned_at']
-    list_filter = ['is_active', 'course__major', 'assigned_at']
+    list_display = ['user', 'course', 'is_active', 'is_primary', 'assigned_date']
+    list_filter = ['is_active', 'is_primary', 'course__major']
     search_fields = ['user__full_name', 'user__academic_id', 'course__course_name']
-    ordering = ['-assigned_at']
+    ordering = ['-assigned_date']
     
     autocomplete_fields = ['user', 'course']
-    readonly_fields = ['assigned_at']
+    readonly_fields = ['assigned_date']
