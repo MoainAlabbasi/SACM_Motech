@@ -1,0 +1,16 @@
+# =============================================================================
+# S-ACM Project - Production Requirements
+# =============================================================================
+
+-r base.txt
+
+# --- Production Server ---
+gunicorn>=23.0.0
+whitenoise>=6.7.0
+
+# --- Caching ---
+django-redis>=5.4.0
+redis>=5.0.8
+
+# --- Monitoring ---
+sentry-sdk>=2.13.0

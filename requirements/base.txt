@@ -1,0 +1,27 @@
+# =============================================================================
+# S-ACM Project - Base Requirements
+# نظام إدارة المحتوى الأكاديمي الذكي
+# =============================================================================
+
+# --- Core Framework ---
+Django>=5.1,<5.2
+psycopg2-binary>=2.9.9
+Pillow>=10.4.0
+
+# --- Configuration & Environment ---
+python-decouple>=3.8
+
+# --- Security ---
+django-cors-headers>=4.4.0
+
+# --- File Handling ---
+python-magic>=0.4.27
+
+# --- AI Integration ---
+google-generativeai>=0.8.0
+
+# --- Utilities ---
+django-extensions>=3.2.3
+
+# --- Date/Time ---
+python-dateutil>=2.9.0

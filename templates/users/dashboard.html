@@ -1,0 +1,348 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}لوحة التحكم - S-ACM{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <nav class="col-md-3 col-lg-2 d-md-block sidebar collapse py-3">
+            <div class="position-sticky">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'users:dashboard' %}">
+                            <i class="bi bi-speedometer2"></i>
+                            لوحة التحكم
+                        </a>
+                    </li>
+                    
+                    {% if user.role.role_name == 'Student' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="bi bi-folder"></i>
+                            ملفاتي
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="bi bi-robot"></i>
+                            المساعد الذكي
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% if user.role.role_name == 'Instructor' %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="bi bi-book"></i>
+                            مقرراتي
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="bi bi-upload"></i>
+                            رفع ملف
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="bi bi-megaphone"></i>
+                            إرسال إشعار
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% if user.role.role_name == 'Admin' or user.is_superuser %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="bi bi-people"></i>
+                            إدارة المستخدمين
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="bi bi-journal-text"></i>
+                            إدارة المقررات
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">
+                            <i class="bi bi-bar-chart"></i>
+                            التقارير
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/admin/" target="_blank">
+                            <i class="bi bi-gear"></i>
+                            لوحة الإدارة
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    <li class="nav-item mt-3">
+                        <a class="nav-link" href="{% url 'users:profile' %}">
+                            <i class="bi bi-person"></i>
+                            الملف الشخصي
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-danger" href="{% url 'users:logout' %}">
+                            <i class="bi bi-box-arrow-right"></i>
+                            تسجيل الخروج
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+        
+        <!-- Main Content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4">
+            <!-- Welcome Section -->
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pb-2 mb-3 border-bottom">
+                <h1 class="h2">
+                    مرحباً، {{ user.full_name }}
+                    <small class="text-muted fs-6">
+                        ({{ user.role.role_name|default:"مستخدم" }})
+                    </small>
+                </h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <span class="badge bg-success">
+                        <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i>
+                        متصل
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Stats Cards -->
+            <div class="row g-4 mb-4">
+                {% if user.role.role_name == 'Admin' or user.is_superuser %}
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-subtitle mb-2 opacity-75">المستخدمين</h6>
+                                    <h2 class="card-title mb-0">{{ total_users|default:0 }}</h2>
+                                </div>
+                                <i class="bi bi-people" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-subtitle mb-2 opacity-75">المقررات</h6>
+                                    <h2 class="card-title mb-0">{{ total_courses|default:0 }}</h2>
+                                </div>
+                                <i class="bi bi-book" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-dark">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-subtitle mb-2 opacity-75">الملفات</h6>
+                                    <h2 class="card-title mb-0">{{ total_files|default:0 }}</h2>
+                                </div>
+                                <i class="bi bi-file-earmark" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-info text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-subtitle mb-2 opacity-75">الإشعارات</h6>
+                                    <h2 class="card-title mb-0">{{ unread_notifications|default:0 }}</h2>
+                                </div>
+                                <i class="bi bi-bell" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if user.role.role_name == 'Student' %}
+                <div class="col-md-4">
+                    <div class="card bg-primary text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-subtitle mb-2 opacity-75">الإشعارات الجديدة</h6>
+                                    <h2 class="card-title mb-0">{{ unread_notifications|default:0 }}</h2>
+                                </div>
+                                <i class="bi bi-bell" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if user.role.role_name == 'Instructor' %}
+                <div class="col-md-4">
+                    <div class="card bg-success text-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="card-subtitle mb-2 opacity-75">ملفاتي</h6>
+                                    <h2 class="card-title mb-0">{{ my_files_count|default:0 }}</h2>
+                                </div>
+                                <i class="bi bi-file-earmark" style="font-size: 2.5rem; opacity: 0.5;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Recent Files (for Students) -->
+            {% if user.role.role_name == 'Student' and recent_files %}
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-clock-history me-2"></i>
+                        أحدث الملفات
+                    </h5>
+                    <a href="#" class="btn btn-sm btn-outline-primary">عرض الكل</a>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>الملف</th>
+                                    <th>المقرر</th>
+                                    <th>المدرس</th>
+                                    <th>التاريخ</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for file in recent_files %}
+                                <tr>
+                                    <td>
+                                        <i class="bi bi-file-earmark-pdf text-danger me-2"></i>
+                                        {{ file.title }}
+                                    </td>
+                                    <td>{{ file.course.course_name }}</td>
+                                    <td>{{ file.uploader.full_name }}</td>
+                                    <td>{{ file.upload_date|date:"Y/m/d" }}</td>
+                                    <td>
+                                        <a href="#" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-download"></i>
+                                        </a>
+                                        <a href="#" class="btn btn-sm btn-outline-info">
+                                            <i class="bi bi-robot"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- My Courses (for Instructors) -->
+            {% if user.role.role_name == 'Instructor' and my_courses %}
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-book me-2"></i>
+                        مقرراتي
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% for ic in my_courses %}
+                        <div class="col-md-4">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">{{ ic.course.course_name }}</h6>
+                                    <p class="card-text text-muted small">
+                                        {{ ic.course.course_code }} | 
+                                        {{ ic.course.major.major_name }} - 
+                                        {{ ic.course.level.level_name }}
+                                    </p>
+                                    <a href="#" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-upload me-1"></i>
+                                        رفع ملف
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-lightning me-2"></i>
+                        إجراءات سريعة
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% if user.role.role_name == 'Student' %}
+                        <div class="col-md-3">
+                            <a href="#" class="btn btn-outline-primary w-100 py-3">
+                                <i class="bi bi-search d-block mb-2" style="font-size: 1.5rem;"></i>
+                                البحث في الملفات
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="#" class="btn btn-outline-success w-100 py-3">
+                                <i class="bi bi-robot d-block mb-2" style="font-size: 1.5rem;"></i>
+                                توليد ملخص
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="#" class="btn btn-outline-info w-100 py-3">
+                                <i class="bi bi-question-circle d-block mb-2" style="font-size: 1.5rem;"></i>
+                                توليد أسئلة
+                            </a>
+                        </div>
+                        {% endif %}
+                        
+                        {% if user.role.role_name == 'Instructor' %}
+                        <div class="col-md-3">
+                            <a href="#" class="btn btn-outline-primary w-100 py-3">
+                                <i class="bi bi-upload d-block mb-2" style="font-size: 1.5rem;"></i>
+                                رفع ملف جديد
+                            </a>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="#" class="btn btn-outline-warning w-100 py-3">
+                                <i class="bi bi-megaphone d-block mb-2" style="font-size: 1.5rem;"></i>
+                                إرسال إشعار
+                            </a>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="col-md-3">
+                            <a href="{% url 'users:profile' %}" class="btn btn-outline-secondary w-100 py-3">
+                                <i class="bi bi-person d-block mb-2" style="font-size: 1.5rem;"></i>
+                                الملف الشخصي
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

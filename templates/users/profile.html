@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}الملف الشخصي - S-ACM{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body py-5">
+                    {% if user.profile_image %}
+                    <img src="{{ user.profile_image.url }}" 
+                         class="rounded-circle mb-3" 
+                         style="width: 150px; height: 150px; object-fit: cover;"
+                         alt="{{ user.full_name }}">
+                    {% else %}
+                    <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                         style="width: 150px; height: 150px; font-size: 3rem;">
+                        {{ user.full_name|slice:":1" }}
+                    </div>
+                    {% endif %}
+                    
+                    <h4>{{ user.full_name }}</h4>
+                    <p class="text-muted">{{ user.role.role_name|default:"مستخدم" }}</p>
+                    
+                    <span class="badge bg-{{ user.account_status|lower }}">
+                        {% if user.account_status == 'Active' %}نشط{% elif user.account_status == 'Inactive' %}غير نشط{% else %}موقوف{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-person me-2"></i>
+                        معلومات الحساب
+                    </h5>
+                    <a href="{% url 'users:edit_profile' %}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-pencil me-1"></i>
+                        تعديل
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4 text-muted">الرقم الأكاديمي</div>
+                        <div class="col-md-8">{{ user.academic_id }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 text-muted">الاسم الكامل</div>
+                        <div class="col-md-8">{{ user.full_name }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 text-muted">البريد الإلكتروني</div>
+                        <div class="col-md-8">{{ user.email }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 text-muted">التخصص</div>
+                        <div class="col-md-8">{{ user.major.major_name|default:"-" }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 text-muted">المستوى</div>
+                        <div class="col-md-8">{{ user.level.level_name|default:"-" }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-4 text-muted">تاريخ التسجيل</div>
+                        <div class="col-md-8">{{ user.created_at|date:"Y/m/d" }}</div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 text-muted">آخر دخول</div>
+                        <div class="col-md-8">{{ user.last_login|date:"Y/m/d H:i"|default:"-" }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="bi bi-shield-lock me-2"></i>
+                        الأمان
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'users:change_password' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-key me-2"></i>
+                        تغيير كلمة المرور
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
